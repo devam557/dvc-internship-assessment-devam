@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Product Card</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --disabled: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Card Container */
+        .product-card {
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px; /* Mobile first */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Image Section with Hover Zoom */
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background-color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.08);
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            z-index: 10;
+        }
+
+        /* Details Section */
+        .product-details {
+            padding: 28px;
+        }
+
+        .product-title {
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .product-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .discounted-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Interactive Controls */
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 4px;
+        }
+
+        .qty-btn {
+            background: var(--white);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .qty-btn:active:not(:disabled) {
+            transform: scale(0.92);
+        }
+
+        .qty-btn:disabled {
+            color: var(--disabled);
+            cursor: not-allowed;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .qty-input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            -moz-appearance: textfield;
+            outline: none;
+        }
+
+        .add-to-cart-btn {
+            flex-grow: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.25);
+            min-height: 48px; /* Ensures height matches qty selector */
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Animated Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #10b981;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 768px) {
+            .product-card {
+                max-width: 750px;
+                display: flex;
+                align-items: stretch;
+            }
+            .product-image-container {
+                width: 45%;
+                height: auto;
+                min-height: 350px;
+            }
+            .product-details {
+                width: 55%;
+                padding: 40px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <article class="product-card">
+        <div class="product-image-container">
+            <span class="discount-badge">20% OFF</span>
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop" alt="Premium Wireless Headphones" class="product-image" onerror="this.src='https://via.placeholder.com/400x400?text=Image+Not+Found'">
+        </div>
+        <div class="product-details">
+            <h2 class="product-title" id="product-name">Sony WH-1000XM4</h2>
+            <p class="product-desc">Industry-leading noise canceling with Dual Noise Sensor technology. Next-level music with Edge-AI, co-developed with Sony Music Studios Tokyo.</p>
+            
+            <div class="price-container">
+                <span class="discounted-price" data-price="278.00">$278.00</span>
+                <span class="original-price">$348.00</span>
+            </div>
+
+            <div class="controls">
+                <div class="quantity-selector">
+                    <button class="qty-btn" id="decrease-btn" aria-label="Decrease quantity" disabled>−</button>
+                    <input type="number" id="qty-input" class="qty-input" value="1" min="1" max="10" readonly aria-label="Quantity">
+                    <button class="qty-btn" id="increase-btn" aria-label="Increase quantity">+</button>
+                </div>
+                <button class="add-to-cart-btn" id="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+    </article>
+
+    <div class="toast" id="toast-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <span>Added to cart successfully!</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const decreaseBtn = document.getElementById('decrease-btn');
+            const increaseBtn = document.getElementById('increase-btn');
+            const qtyInput = document.getElementById('qty-input');
+            const addToCartBtn = document.getElementById('add-to-cart');
+            const toastMessage = document.getElementById('toast-message');
+            const productName = document.getElementById('product-name').innerText;
+            const productPrice = parseFloat(document.querySelector('.discounted-price').getAttribute('data-price'));
+
+            const MIN_QTY = 1;
+            const MAX_QTY = 10;
+            let toastTimeout;
+
+            function updateButtons() {
+                const currentQty = parseInt(qtyInput.value);
+                decreaseBtn.disabled = currentQty <= MIN_QTY;
+                increaseBtn.disabled = currentQty >= MAX_QTY;
+            }
+
+            decreaseBtn.addEventListener('click', () => {
+                let currentQty = parseInt(qtyInput.value);
+                if (currentQty > MIN_QTY) {
+                    qtyInput.value = currentQty - 1;
+                    updateButtons();
+                }
+            });
+
+            increaseBtn.addEventListener('click', () => {
+                let currentQty = parseInt(qtyInput.value);
+                if (currentQty < MAX_QTY) {
+                    qtyInput.value = currentQty + 1;
+                    updateButtons();
+                }
+            });
+
+            addToCartBtn.addEventListener('click', () => {
+                const quantity = parseInt(qtyInput.value);
+                const total = (productPrice * quantity).toFixed(2);
+
+                // Log to console per requirements
+                console.log({
+                    productName: productName,
+                    quantity: quantity,
+                    unitPrice: productPrice,
+                    totalPrice: parseFloat(total)
+                });
+
+                // Trigger animated toast
+                clearTimeout(toastTimeout);
+                toastMessage.classList.add('show');
+                
+                // Add a small button press effect
+                addToCartBtn.innerHTML = "Added!";
+                setTimeout(() => addToCartBtn.innerHTML = "Add to Cart", 1500);
+
+                toastTimeout = setTimeout(() => {
+                    toastMessage.classList.remove('show');
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
